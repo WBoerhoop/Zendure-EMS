@@ -1,0 +1,49 @@
+# =============================================================================
+# Zendure EMS 1.21.7 (bijgewerkt in 1.23.0): recorderpakket (optioneel, aanbevolen)
+#
+# Houdt de sensoren en het event van Zendure EMS die elke paar seconden veranderen uit de database.
+# De sensoren zelf werken gewoon door, ook na een herstart; alleen hun geschiedenis wordt niet bewaard.
+#
+# Plaats dit bestand naast zendure_ems.yaml in config/packages/ en herstart Home Assistant.
+#
+# Werkt naast een eigen recorder:-blok in configuration.yaml: Home Assistant voegt de lijsten
+# (event_types, entities, entity_globs) samen. Zet hier geen losse sleutels zoals purge_keep_days of
+# db_url: die geven een fout als ze ook in configuration.yaml staan.
+#
+# Had je de lijst uit de LEESMIJ (Installatie, stap 3) al in configuration.yaml staan, dan mag die blijven
+# staan of weg; dubbele regels kunnen geen kwaad.
+#
+# Bewust NIET uitgesloten (nodig voor grafieken, statistieken of het startprofiel):
+#   sensor.zendure_ems_grafiek_*, sensor.zendure_ems_accuvermogen, sensor.zendure_ems_zonneproductie,
+#   sensor.zendure_ems_ev_vermogen, sensor.zendure_ems_niet_uit_accu, sensor.zendure_setN_soc,
+#   sensor.zendure_setN_vermogen, de kWh-tellers en sensor.zendure_ems_stroomprijs.
+# =============================================================================
+
+recorder:
+  exclude:
+    event_types:
+      # elke regelstap (tot elke seconde)
+      - zendure_ems_regelaar
+    entity_globs:
+      # rapporten van de sets: groot en elke paar seconden nieuw
+      - sensor.zendure_set*_rapport
+      # weergavekopieën voor de kaarten
+      - sensor.zendure_ems_weergave_*
+      # bron van de kWh-tellers per set (de tellers zelf blijven bewaard)
+      - sensor.zendure_set*_laadvermogen
+      - sensor.zendure_set*_ontlaadvermogen
+    entities:
+      # de regeling loopt elke paar seconden; het dashboard heeft alleen de aan/uit-stand nodig
+      - automation.zendure_ems_regeling
+      - sensor.zendure_ems_regelaar
+      # hele kwartierplanning in de attributen
+      - sensor.zendure_ems_planning
+      # kopieën van de netmeter die elke seconde veranderen (de P1-meter zelf wordt al bewaard)
+      - sensor.zendure_ems_netmeting
+      - sensor.zendure_ems_p1_vermogen
+      - sensor.zendure_ems_netvermogen
+      - sensor.zendure_ems_huisverbruik
+      # hartslag (1.21.5): de attributen veranderen bij elke regelstap
+      - sensor.zendure_ems_hartslag
+      # proefplanner met prijsverwachting (1.23.0): hele kwartierplanning in de attributen
+      - sensor.zendure_ems_planner_met_verwachting
